@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LAN Downloader admin</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, Arial, sans-serif; margin: 0; background: #f3f5f9; color: #111827; font-size: 16px; }
+    main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    .box { background: #fff; border-radius: 12px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 2px 10px #0001; }
+    h1 { font-size: 1.5rem; margin: 0 0 4px; }
+    h2 { font-size: 1.15rem; margin: 0 0 12px; }
+    a { color: #0b57d0; }
+    label { display: block; margin: 10px 0 4px; font-weight: 600; }
+    input { font: inherit; padding: 10px 12px; width: 100%; max-width: 320px; border: 2px solid #9ca3af; border-radius: 8px; }
+    button { font: inherit; font-weight: 600; padding: 10px 18px; border-radius: 8px; border: none; background: #0b57d0; color: #fff; cursor: pointer; margin-top: 14px; }
+    button:disabled { background: #9aa6b8; cursor: not-allowed; }
+    button.link { background: none; color: #0b57d0; padding: 0; margin: 0; text-decoration: underline; }
+    table { border-collapse: collapse; width: 100%; }
+    td, th { text-align: left; padding: 6px 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+    th { width: 220px; color: #4b5563; font-weight: 600; }
+    .err { color: #9b1c1c; font-weight: 600; }
+    .ok { color: #146c2e; font-weight: 600; }
+    .entry { border-top: 1px solid #e5e7eb; padding: 10px 0; }
+    .entry .meta { color: #4b5563; font-size: 0.9rem; overflow-wrap: anywhere; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f9fafb; padding: 10px; border-radius: 6px; font-size: 0.8rem; max-height: 420px; overflow: auto; }
+    .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  </style>
+</head>
+<body>
+<main>
+  <section id="login" class="box" hidden>
+    <h1>Admin login</h1>
+    <form id="login-form">
+      <label for="user">User</label>
+      <input id="user" autocomplete="username" required>
+      <label for="pass">Password</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <button type="submit">Log in</button>
+    </form>
+    <p id="login-msg" class="err"></p>
+    <p><a href="/">Back to downloads</a></p>
+  </section>
+
+  <div id="debug" hidden>
+    <section class="box">
+      <div class="top">
+        <h1>LAN Downloader debug</h1>
+        <span><a href="/">Back to downloads</a> · <button type="button" id="logout" class="link">Log out</button></span>
+      </div>
+      <table id="versions"></table>
+      <button type="button" id="update">Update program</button>
+      <p id="update-msg"></p>
+    </section>
+    <section class="box">
+      <h2>Running and queued jobs</h2>
+      <div id="jobs"></div>
+    </section>
+    <section class="box">
+      <h2>Error log (newest first)</h2>
+      <div id="log"></div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const fmt = (ts) => ts ? new Date(ts * 1000).toLocaleString() : "never";
+function el(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  Object.assign(e, props || {});
+  for (const k of kids) e.append(k);
+  return e;
+}
+function row(k, v) { return el("tr", {}, el("th", { textContent: k }), el("td", { textContent: v })); }
+
+let timer = null;
+let lastLog = null;
+
+async function load() {
+  const r = await fetch("/api/admin/debug", { cache: "no-store" });
+  if (r.status === 401) { showLogin(); return; }
+  const d = await r.json();
+  $("login").hidden = true;
+  $("debug").hidden = false;
+  const lu = d.last_update;
+  $("versions").replaceChildren(
+    row("yt-dlp version", d.ytdlp_version),
+    row("yt-dlp channel", `${d.ytdlp_channel} (configured: ${d.configured_channel})`),
+    row("Deno", d.deno_version),
+    row("FFmpeg", d.ffmpeg_version),
+    row("Last update check", lu ? `${fmt(lu.time)} (${lu.reason})` : "never"),
+    row("Last update result", lu ? `${lu.ok ? "OK" : "FAILED"}: ${lu.old} → ${lu.new}` : "—"),
+    row("cookies.txt", d.cookies ? "present (/data/cookies.txt)" : "not used"),
+  );
+  $("update").disabled = d.busy;
+  $("update").title = d.busy ? "Wait until downloads finish" : "";
+
+  $("jobs").replaceChildren(...(d.jobs.length ? d.jobs.map((j) => el("div", { className: "entry" },
+    el("div", { textContent: `${j.status} ${j.status === "downloading" ? Math.floor(j.progress) + "%" : ""} — ${j.kind}${j.playlist ? " playlist" : ""}` }),
+    el("div", { className: "meta", textContent: `${j.title || ""} ${j.url}` }))) : [el("p", { textContent: "None." })]));
+
+  const logKey = JSON.stringify(d.errors);
+  if (logKey === lastLog) return;  // keep open <details> open between refreshes
+  lastLog = logKey;
+  $("log").replaceChildren(...(d.errors.length ? d.errors.map((e) => el("div", { className: "entry" },
+    el("div", { className: e.kind === "update" ? "ok" : "err", textContent: e.message }),
+    el("div", { className: "meta", textContent: `${fmt(e.time)} · button: ${e.kind || "—"} · ${e.url || ""}` }),
+    e.raw ? el("details", {}, el("summary", { textContent: "Raw details" }), el("pre", { textContent: e.raw })) : "",
+  )) : [el("p", { textContent: "Empty." })]));
+}
+
+function showLogin() {
+  clearInterval(timer);
+  $("debug").hidden = true;
+  $("login").hidden = false;
+  $("user").focus();
+}
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("login-msg").textContent = "";
+  const r = await fetch("/api/admin/login", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ user: $("user").value, password: $("pass").value }),
+  });
+  if (r.ok) { $("pass").value = ""; start(); return; }
+  const d = await r.json().catch(() => ({}));
+  $("login-msg").textContent = d.error === "locked"
+    ? `Too many failed attempts. Try again in ${Math.ceil((d.retry_after || 300) / 60)} minute(s).`
+    : "Wrong user or password.";
+});
+
+$("logout").addEventListener("click", async () => {
+  await fetch("/api/admin/logout", { method: "POST" });
+  showLogin();
+});
+
+$("update").addEventListener("click", async () => {
+  const b = $("update");
+  b.disabled = true;
+  $("update-msg").className = "";
+  $("update-msg").textContent = "Updating yt-dlp… this can take a minute.";
+  try {
+    const r = await fetch("/api/admin/update", { method: "POST" });
+    const d = await r.json().catch(() => ({}));
+    if (r.status === 409) { $("update-msg").textContent = "A download is running. Try again when it finishes."; }
+    else if (!r.ok) { $("update-msg").textContent = "Update request failed."; }
+    else {
+      $("update-msg").className = d.ok ? "ok" : "err";
+      $("update-msg").textContent = `${d.ok ? "Updated" : "Update FAILED"}: ${d.old} → ${d.new}${d.changed ? "" : " (no change)"}`;
+    }
+  } finally { await load(); }
+});
+
+function start() { load(); clearInterval(timer); timer = setInterval(load, 5000); }
+start();
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Optional HTTPS. Use with:
+#   docker compose -f compose.yaml -f compose.https.yaml up -d --build
+services:
+  lan-downloader:
+    ports: !reset []
+
+  caddy:
+    build: ./caddy
+    image: lan-downloader-caddy:latest
+    container_name: lan-downloader-caddy
+    restart: unless-stopped
+    depends_on:
+      - lan-downloader
+    ports:
+      - "${PORT:-50000}:50000"
+    environment:
+      HTTPS_DOMAIN: ${HTTPS_DOMAIN:?set HTTPS_DOMAIN in .env}
+      DNS_API_TOKEN: ${DNS_API_TOKEN:?set DNS_API_TOKEN in .env}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

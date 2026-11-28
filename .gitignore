@@ -1,0 +1,18 @@
+# Runtime data: session secret, error log, cookies — never commit
+data/
+.env
+*.env
+!.env.example
+
+# Python / tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

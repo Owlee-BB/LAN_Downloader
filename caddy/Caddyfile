@@ -1,0 +1,21 @@
+{
+	# Certificates come from Let's Encrypt via a DNS challenge; no inbound internet ports.
+	http_port 50080
+}
+
+{$HTTPS_DOMAIN}:50000 {
+	tls {
+		dns {$DNS_PROVIDER} {$DNS_API_TOKEN}
+	}
+	encode zstd gzip {
+		match {
+			header Content-Type text/*
+			header Content-Type application/json*
+			header Content-Type application/javascript*
+			header Content-Type image/svg+xml*
+		}
+	}
+	reverse_proxy lan-downloader:50000 {
+		flush_interval -1
+	}
+}

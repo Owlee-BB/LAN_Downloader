@@ -1,0 +1,26 @@
+services:
+  lan-downloader:
+    build: .
+    # To use a published image instead of building: delete "build: ." and set
+    # image: ghcr.io/<owner>/lan_downloader:latest
+    image: lan-downloader:latest
+    container_name: lan-downloader
+    restart: unless-stopped
+    ports:
+      - "${PORT:-50000}:50000"
+    volumes:
+      - ./data:/data
+    environment:
+      ADMIN_USER: ${ADMIN_USER:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      FILE_TTL_MINUTES: ${FILE_TTL_MINUTES:-30}
+      LOG_TTL_HOURS: ${LOG_TTL_HOURS:-0}
+      YTDLP_CHANNEL: ${YTDLP_CHANNEL:-stable}
+      UPDATE_INTERVAL_HOURS: ${UPDATE_INTERVAL_HOURS:-24}
+      DEFAULT_LANGUAGE: ${DEFAULT_LANGUAGE:-en}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:50000/healthz', timeout=4).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 20s
+      retries: 3

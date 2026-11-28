@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download from YouTube</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="flags" role="group" aria-label="Language / Idioma">
+      <button type="button" class="flag" data-lang="en" aria-label="English">
+        <img src="/static/flags/us.svg" alt="" width="57" height="30"></button>
+      <button type="button" class="flag" data-lang="es" aria-label="Español">
+        <img src="/static/flags/es.svg" alt="" width="45" height="30"></button>
+    </div>
+    <a href="/admin" id="version" class="version">Version: …</a>
+  </header>
+
+  <main class="card">
+    <h1 data-i18n="heading">Download from YouTube</h1>
+
+    <label for="link" class="link-label" data-i18n="link_label">Paste the YouTube link here:</label>
+    <input id="link" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+           data-i18n-placeholder="link_placeholder">
+
+    <div class="buttons">
+      <button type="button" id="btn-video" class="big" data-kind="video" data-i18n="btn_video">Download: Video</button>
+      <button type="button" id="btn-audio" class="big" data-kind="audio" data-i18n="btn_audio">Download: Audio</button>
+    </div>
+
+    <section class="progress-area" aria-live="polite">
+      <div id="bar" class="bar" hidden><div id="bar-fill" class="bar-fill"></div></div>
+      <p id="status" class="status" role="status"></p>
+      <p id="result" class="result"></p>
+    </section>
+
+    <button type="button" id="btn-recent" class="secondary" data-i18n="recent_button">Recent downloads</button>
+  </main>
+
+  <dialog id="recent">
+    <div class="dialog-head">
+      <h2 data-i18n="recent_title">Recent downloads</h2>
+      <button type="button" id="recent-close" class="secondary" data-i18n="recent_close">Close</button>
+    </div>
+    <ul id="recent-list" class="recent-list"></ul>
+    <p id="recent-empty" class="muted" data-i18n="recent_empty" hidden></p>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
