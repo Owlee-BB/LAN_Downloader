@@ -39,7 +39,7 @@ extra codecs.
 Requirements: a Linux machine on your network with Docker and Docker Compose.
 
 ```bash
-git clone https://github.com/<owner>/LAN_Downloader.git
+git clone https://github.com/Owlee-BB/LAN_Downloader.git
 cd LAN_Downloader
 cp .env.example .env        # then edit .env and set ADMIN_PASSWORD
 docker compose up -d --build
@@ -57,7 +57,7 @@ image to GitHub Container Registry on every push to `main` and on `v*` tags. In 
 `build: .` line and set:
 
 ```yaml
-    image: ghcr.io/<owner>/lan_downloader:latest
+    image: ghcr.io/owlee-bb/lan_downloader:latest
 ```
 
 Then run `docker compose pull && docker compose up -d`.

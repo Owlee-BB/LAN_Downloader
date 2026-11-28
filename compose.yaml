@@ -2,7 +2,7 @@ services:
   lan-downloader:
     build: .
     # To use a published image instead of building: delete "build: ." and set
-    # image: ghcr.io/<owner>/lan_downloader:latest
+    # image: ghcr.io/owlee-bb/lan_downloader:latest
     image: lan-downloader:latest
     container_name: lan-downloader
     restart: unless-stopped
