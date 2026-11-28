@@ -98,6 +98,11 @@ async def admin_page():
     return FileResponse(STATIC / "admin.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return FileResponse(STATIC / "favicon.svg", media_type="image/svg+xml")
+
+
 @app.get("/healthz")
 async def healthz():
     return {"ok": True}

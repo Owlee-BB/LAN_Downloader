@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>LAN_Downloader</title>
+  <rect width="64" height="64" rx="14" fill="#0b57d0"/>
+  <g fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M26 45 H20 A8 8 0 1 1 20.60 29.02 A11.5 11.5 0 0 1 43.24 25.08 A10 10 0 1 1 44.50 45.00 H38"/>
+    <path d="M32 33 V55 M25.5 48.5 L32 55 L38.5 48.5"/>
+  </g>
+</svg>
