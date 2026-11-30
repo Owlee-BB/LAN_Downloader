@@ -60,3 +60,10 @@ def test_secret_persists(tmp_path):
     from app.config import session_secret
     s1 = session_secret(tmp_path)
     assert s1 == session_secret(tmp_path) and len(s1) == 64
+
+
+def test_favicons_are_served(client):
+    ico = client.get("/favicon.ico")
+    assert ico.status_code == 200 and ico.content[:4] == b"\x00\x00\x01\x00"
+    assert "svg" in client.get("/static/favicon.svg").headers["content-type"]
+    assert client.get("/static/apple-touch-icon.png").content[:4] == b"\x89PNG"
