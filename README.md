@@ -15,6 +15,12 @@ extra codecs.
 > written spec, and verified them with real downloads. The code has had limited human
 > review, so read it before trusting it, and expect rough edges. Issues and pull requests are welcome.
 
+## Screenshots
+
+| Light mode | Dark mode |
+|---|---|
+| ![LAN_Downloader in light mode: link box, two download buttons and Recent downloads](docs/screenshots/light.png) | ![The same page in dark mode](docs/screenshots/dark.png) |
+
 ## Features
 
 - **Two buttons, no options.** Video becomes MP4 (H.264 + AAC) and audio becomes MP3 (320 kbps). Both
@@ -26,6 +32,7 @@ extra codecs.
   YouTube Mix doesn't download hundreds of videos.
 - **Every dubbed audio language** goes into the MP4 as a separate track, with the original first, plus
   every manually uploaded subtitle track (off by default).
+- **Light and dark mode.** It follows the device's setting, and the sun/moon button switches it.
 - **Live progress** and an automatic download when the file is ready.
 - **Recent downloads** is one list shared by every device on the LAN, so a closed tab doesn't lose a
   finished file.
