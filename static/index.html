@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Download from YouTube</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script>
+    /* Set the theme before first paint: saved choice, else the device's setting. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("lan_downloader_theme"); } catch (e) { /* ignore */ }
+      if (t !== "light" && t !== "dark")
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -38,6 +48,16 @@
 
     <button type="button" id="btn-recent" class="secondary" data-i18n="recent_button">Recent downloads</button>
   </main>
+
+  <button type="button" id="theme" class="theme">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+      <circle cx="12" cy="12" r="4.5" fill="currentColor"/>
+      <path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/>
+    </svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+      <path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11z"/>
+    </svg>
+  </button>
 
   <dialog id="recent">
     <div class="dialog-head">

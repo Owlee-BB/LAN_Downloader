@@ -5,6 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LAN Downloader admin</title>
   <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <script>
+    /* Set the theme before first paint: saved choice, else the device's setting. */
+    (function () {
+      var t = null;
+      try { t = localStorage.getItem("lan_downloader_theme"); } catch (e) { /* ignore */ }
+      if (t !== "light" && t !== "dark")
+        t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
   <style>
     body { font-family: "Segoe UI", system-ui, Arial, sans-serif; margin: 0; background: #f3f5f9; color: #111827; font-size: 16px; }
     main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
@@ -26,6 +36,18 @@
     .entry .meta { color: #4b5563; font-size: 0.9rem; overflow-wrap: anywhere; }
     pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #f9fafb; padding: 10px; border-radius: 6px; font-size: 0.8rem; max-height: 420px; overflow: auto; }
     .top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+    :root[data-theme="dark"] { color-scheme: dark; }
+    [data-theme="dark"] body { background: #0f141b; color: #eef2f7; }
+    [data-theme="dark"] .box { background: #1a212c; }
+    [data-theme="dark"] a, [data-theme="dark"] button.link { color: #9cc2ff; }
+    [data-theme="dark"] button:not(.link) { background: #2563c9; }
+    [data-theme="dark"] button:disabled { background: #3d4859; color: #b3bdca; }
+    [data-theme="dark"] input { background: #10161f; color: #eef2f7; border-color: #66738a; }
+    [data-theme="dark"] td, [data-theme="dark"] th, [data-theme="dark"] .entry { border-color: #3f4b5e; }
+    [data-theme="dark"] th, [data-theme="dark"] .entry .meta { color: #b3bdca; }
+    [data-theme="dark"] .err { color: #ffc2c2; }
+    [data-theme="dark"] .ok { color: #7ddc97; }
+    [data-theme="dark"] pre { background: #10161f; }
   </style>
 </head>
 <body>

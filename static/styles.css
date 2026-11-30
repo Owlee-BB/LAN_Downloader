@@ -12,6 +12,40 @@
   --err-bg: #fde8e8;
   --err: #9b1c1c;
   --focus: #f59e0b;
+  --accent-fg: #0b57d0;      /* accent used as text/border */
+  --accent-strong: #083f99;
+  --input-bg: #ffffff;
+  --surface: #ffffff;
+  --surface-hover: #eef3fd;
+  --border: #d1d5db;
+  --disabled: #9aa6b8;
+  --disabled-text: #ffffff;
+  --placeholder: #6b7280;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f141b;
+  --card: #1a212c;
+  --text: #eef2f7;
+  --muted: #b3bdca;
+  --line: #66738a;
+  --accent: #2563c9;
+  --accent-dark: #3472dc;
+  --track: #323d4e;
+  --ok: #7ddc97;
+  --err-bg: #4a1d20;
+  --err: #ffc2c2;
+  --accent-fg: #9cc2ff;
+  --accent-strong: #9cc2ff;
+  --input-bg: #10161f;
+  --surface: #222b38;
+  --surface-hover: #2c3748;
+  --border: #3f4b5e;
+  --disabled: #3d4859;
+  --disabled-text: #b3bdca;
+  --placeholder: #94a0b0;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -45,7 +79,7 @@ body {
   line-height: 0;
 }
 .flag img { height: 30px; width: auto; box-shadow: 0 0 0 1px #0003; border-radius: 2px; }
-.flag[aria-pressed="true"] { border-color: var(--accent); background: var(--card); }
+.flag[aria-pressed="true"] { border-color: var(--accent-fg); background: var(--card); }
 
 .version {
   color: var(--muted);
@@ -74,9 +108,10 @@ h1 { margin: 0 0 28px; font-size: 2rem; text-align: center; }
   border: 3px solid var(--line);
   border-radius: 12px;
   color: var(--text);
-  background: #fff;
+  background: var(--input-bg);
 }
-#link:focus { border-color: var(--accent); outline: none; }
+#link::placeholder { color: var(--placeholder); opacity: 1; }
+#link:focus { border-color: var(--accent-fg); outline: none; }
 
 .buttons {
   display: grid;
@@ -98,19 +133,19 @@ button { font: inherit; }
   cursor: pointer;
 }
 .big:hover:not(:disabled) { background: var(--accent-dark); }
-.big:disabled { background: #9aa6b8; cursor: not-allowed; }
+.big:disabled { background: var(--disabled); color: var(--disabled-text); cursor: not-allowed; }
 
 .secondary {
   font-size: 1.05rem;
   font-weight: 600;
   padding: 14px 24px;
-  border: 3px solid var(--accent);
+  border: 3px solid var(--accent-fg);
   border-radius: 12px;
-  background: #fff;
-  color: var(--accent);
+  background: var(--surface);
+  color: var(--accent-fg);
   cursor: pointer;
 }
-.secondary:hover { background: #eef3fd; }
+.secondary:hover { background: var(--surface-hover); }
 
 #btn-recent { display: block; margin: 8px auto 0; }
 
@@ -162,6 +197,7 @@ dialog {
   padding: 28px 32px;
   box-shadow: 0 10px 40px #0004;
   color: var(--text);
+  background: var(--card);
 }
 dialog::backdrop { background: #0007; }
 .dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
@@ -176,23 +212,45 @@ dialog::backdrop { background: #0007; }
   align-items: center;
   gap: 18px;
   padding: 12px;
-  border: 2px solid #d1d5db;
+  border: 2px solid var(--border);
   border-radius: 14px;
-  background: #fff;
+  background: var(--surface);
   text-align: left;
   cursor: pointer;
   color: var(--text);
 }
-.recent-row:hover { border-color: var(--accent); background: #f5f8ff; }
+.recent-row:hover { border-color: var(--accent-fg); background: var(--surface-hover); }
 .recent-row img, .recent-row .noimg {
   width: 128px; height: 72px; object-fit: cover; border-radius: 8px; background: var(--track);
 }
 .recent-title { font-weight: 600; overflow-wrap: anywhere; }
 .recent-type { color: var(--muted); font-size: 0.9rem; }
-.recent-left { font-weight: 700; white-space: nowrap; color: var(--accent-dark); }
+.recent-left { font-weight: 700; white-space: nowrap; color: var(--accent-strong); }
 .muted { color: var(--muted); font-size: 1.05rem; }
 
+/* Theme toggle: the sun shows in light mode, the moon in dark mode */
+.theme {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 3px solid var(--accent-fg);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--accent-fg);
+  cursor: pointer;
+}
+.theme:hover { background: var(--surface-hover); }
+.theme svg { width: 28px; height: 28px; }
+.theme .moon, :root[data-theme="dark"] .theme .sun { display: none; }
+:root[data-theme="dark"] .theme .moon { display: block; }
+
 @media (max-width: 640px) {
+  body { padding-bottom: 76px; }  /* keep the toggle off the card */
   html { font-size: 18px; }
   .topbar { padding: 12px 16px; }
   .card { margin: 0 16px 32px; padding: 24px 20px 32px; }

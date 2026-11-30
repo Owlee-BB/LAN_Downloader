@@ -30,5 +30,7 @@
   "err_playlist_empty": "This playlist is empty or can't be opened.",
   "err_network": "There was a problem connecting to YouTube. Please check the internet and try again.",
   "err_unknown": "This video couldn't be downloaded. It may be private, deleted or age-restricted. Please try again later.",
-  "err_expired": "This file is no longer available. Please download it again."
+  "err_expired": "This file is no longer available. Please download it again.",
+  "theme_to_dark": "Switch to dark mode",
+  "theme_to_light": "Switch to light mode"
 }

@@ -6,10 +6,11 @@
     link: $("link"), video: $("btn-video"), audio: $("btn-audio"), version: $("version"),
     bar: $("bar"), fill: $("bar-fill"), status: $("status"), result: $("result"),
     recentBtn: $("btn-recent"), dialog: $("recent"), list: $("recent-list"),
-    empty: $("recent-empty"), close: $("recent-close"),
+    empty: $("recent-empty"), close: $("recent-close"), theme: $("theme"),
   };
 
   const LANG_KEY = "lan_downloader_lang";
+  const THEME_KEY = "lan_downloader_theme";
   const strings = {};
   let lang = "en";
   let ytdlpVersion = "…";
@@ -41,6 +42,7 @@
       b.setAttribute("aria-pressed", b.dataset.lang === lang ? "true" : "false");
     });
     els.version.textContent = t("version", { version: ytdlpVersion });
+    labelTheme();
     if (lastError) showError(lastError);
     else if (current) render(current);
     if (els.dialog.open) renderRecent();
@@ -51,6 +53,40 @@
     storageSet(lang);
     applyLanguage();
   }
+
+  // ---------- theme ----------
+
+  const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function savedTheme() {
+    try {
+      const v = localStorage.getItem(THEME_KEY);
+      return v === "light" || v === "dark" ? v : null;
+    } catch (e) { return null; }
+  }
+
+  function labelTheme() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    const text = t(dark ? "theme_to_light" : "theme_to_dark");
+    els.theme.setAttribute("aria-label", text);
+    els.theme.title = text;
+  }
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    labelTheme();
+  }
+
+  els.theme.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) { /* ignore */ }
+    setTheme(next);
+  });
+
+  // Follow the device until someone picks a theme here.
+  darkQuery.addEventListener("change", (e) => {
+    if (!savedTheme()) setTheme(e.matches ? "dark" : "light");
+  });
 
   // ---------- progress display ----------
 

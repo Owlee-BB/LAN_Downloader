@@ -30,5 +30,7 @@
   "err_playlist_empty": "Esta lista de reproducción está vacía o no se puede abrir.",
   "err_network": "Hubo un problema al conectar con YouTube. Revise la conexión a internet e inténtelo de nuevo.",
   "err_unknown": "No se pudo descargar este video. Puede ser privado, estar borrado o tener restricción de edad. Inténtelo más tarde.",
-  "err_expired": "Este archivo ya no está disponible. Descárguelo de nuevo."
+  "err_expired": "Este archivo ya no está disponible. Descárguelo de nuevo.",
+  "theme_to_dark": "Cambiar a modo oscuro",
+  "theme_to_light": "Cambiar a modo claro"
 }
